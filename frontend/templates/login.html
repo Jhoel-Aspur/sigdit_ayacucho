@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión — SIGDIT Ayacucho</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body class="auth-page">
+
+<div class="auth-box">
+    <div class="auth-logo">
+        <div class="icon"><i class="fas fa-bus"></i></div>
+        <h2>SIGDIT Ayacucho</h2>
+        <p>Transporte Público Inteligente</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label"><i class="fas fa-envelope" style="margin-right:6px;color:var(--amber);"></i>Correo electrónico</label>
+            <input type="email" name="username" placeholder="tu@correo.com" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label"><i class="fas fa-lock" style="margin-right:6px;color:var(--amber);"></i>Contraseña</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:8px;">
+            <i class="fas fa-sign-in-alt"></i> Ingresar
+        </button>
+    </form>
+
+    <p style="text-align:center;margin-top:24px;font-size:.9rem;color:var(--muted);">
+        ¿No tienes cuenta?
+        <a href="{% url 'register' %}" style="color:var(--amber);font-weight:600;">Regístrate aquí</a>
+    </p>
+</div>
+
+</body>
+</html>

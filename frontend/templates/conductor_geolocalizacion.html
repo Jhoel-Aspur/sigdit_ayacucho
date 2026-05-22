@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-location-dot" style="color:var(--amber);"></i> Mi Geolocalización en Tiempo Real
+</div>
+
+<div style="max-width:680px;margin:0 auto;">
+
+    <!-- Status header -->
+    <div class="gps-header">
+        <h2>📍 GPS en Vivo</h2>
+        <p id="status">Presiona el botón para empezar a transmitir tu ubicación</p>
+    </div>
+
+    <!-- Main card -->
+    <div style="background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-md);padding:44px 32px;text-align:center;">
+
+        <button id="btn-activar" class="gps-btn start">
+            🚀 ACTIVAR MI UBICACIÓN EN TIEMPO REAL
+        </button>
+
+        <div id="info" style="margin-top:28px;font-size:.97rem;min-height:56px;color:var(--text-light);"></div>
+
+        <!-- Indicator dots -->
+        <div id="pulse-wrap" style="display:none;justify-content:center;gap:8px;margin-top:20px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--success);
+                         display:inline-block;animation:pulse 1.2s infinite;"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--success);
+                         display:inline-block;animation:pulse 1.2s .4s infinite;"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--success);
+                         display:inline-block;animation:pulse 1.2s .8s infinite;"></span>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .4; transform: scale(.7); }
+}
+</style>
+
+<script>
+let watchId = null;
+let isActive = false;
+
+const btn      = document.getElementById('btn-activar');
+const statusEl = document.getElementById('status');
+const infoEl   = document.getElementById('info');
+const pulseWrap = document.getElementById('pulse-wrap');
+
+function restoreState() {
+    if (sessionStorage.getItem('gps_active') === 'true') {
+        isActive = true;
+        setStopState();
+        startWatching();
+    }
+}
+
+function setStartState() {
+    btn.textContent = '🚀 ACTIVAR MI UBICACIÓN EN TIEMPO REAL';
+    btn.className = 'gps-btn start';
+    statusEl.textContent = 'Transmisión detenida';
+    pulseWrap.style.display = 'none';
+}
+function setStopState() {
+    btn.textContent = '⏹ DETENER TRANSMISIÓN';
+    btn.className = 'gps-btn stop';
+    statusEl.textContent = '🟢 Enviando en vivo...';
+    pulseWrap.style.display = 'flex';
+}
+
+function startWatching() {
+    if (watchId) return;
+    watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const vel = pos.coords.speed ? (pos.coords.speed * 3.6).toFixed(1) : 0;
+            fetch('/activar-geolocalizacion/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ lat, lon, velocidad: vel })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    statusEl.innerHTML = `✅ Enviando en vivo &nbsp;<small style="opacity:.75">${lat.toFixed(5)}, ${lon.toFixed(5)} | ${vel} km/h</small>`;
+                    infoEl.innerHTML = `<strong>Lat:</strong> ${lat.toFixed(6)} &nbsp; <strong>Lon:</strong> ${lon.toFixed(6)} &nbsp; <strong>Vel:</strong> ${vel} km/h`;
+                }
+            })
+            .catch(err => console.error('Error enviando:', err));
+        },
+        (err) => {
+            console.error('Error GPS:', err);
+            infoEl.innerHTML = '❌ Error de GPS. Activa la ubicación en tu dispositivo.';
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+}
+
+function stopWatching() {
+    if (watchId) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    sessionStorage.removeItem('gps_active');
+    isActive = false;
+    setStartState();
+    infoEl.innerHTML = '✅ Ya no se comparte tu ubicación';
+}
+
+btn.addEventListener('click', () => {
+    if (isActive) {
+        stopWatching();
+    } else {
+        if (!navigator.geolocation) {
+            infoEl.innerHTML = '❌ Tu navegador no soporta geolocalización';
+            return;
+        }
+        sessionStorage.setItem('gps_active', 'true');
+        isActive = true;
+        setStopState();
+        infoEl.innerHTML = 'Obteniendo ubicación...';
+        startWatching();
+    }
+});
+
+restoreState();
+</script>
+
+{% endblock %}

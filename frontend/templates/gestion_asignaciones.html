@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+    <div class="page-title">
+        <i class="fas fa-user-clock" style="color:var(--primary);"></i> 
+        Gestión de Asignaciones
+    </div>
+
+    <div style="margin-bottom: 25px;">
+        <a href="{% url 'asignar_conductor' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Asignación
+        </a>
+    </div>
+
+    <h4 style="margin-bottom: 16px; color: var(--dark);">Asignaciones Activas</h4>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Conductor</th>
+                    <th>Unidad</th>
+                    <th>Ruta</th>
+                    <th>Turno</th>
+                    <th>Horario</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in asignaciones %}
+                <tr>
+                    <td style="font-weight:600;">{{ a.id_conductor.nombre }} {{ a.id_conductor.apellido }}</td>
+                    <td>{{ a.id_unidad.placa }}</td>
+                    <td>{{ a.id_unidad.id_ruta.nombre_ruta|default:"—" }}</td>
+                    <td><span class="badge badge-warning">{{ a.turno|title }}</span></td>
+                    <td>{{ a.hora_inicio }} – {{ a.hora_fin }}</td>
+                    <td>
+                        <form method="POST" action="{% url 'asignacion-delete' a.id_asignacion %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="action-btn del"
+                                    onclick="return confirm('¿Eliminar esta asignación?')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:80px; color:#666;">
+                        No hay asignaciones activas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

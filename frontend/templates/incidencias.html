@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> Incidencias Reportadas
+</div>
+
+<div style="margin-bottom:24px;">
+    <a href="{% url 'incidencia-create' %}" class="btn btn-danger">
+        <i class="fas fa-plus"></i> Registrar Nueva Incidencia
+    </a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha y Hora</th>
+                <th>Unidad</th>
+                <th>Ruta</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for incidencia in incidencias %}
+            <tr>
+                <td style="font-size:.85rem;white-space:nowrap;">{{ incidencia.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td style="font-weight:700;">{{ incidencia.id_unidad.placa }}</td>
+                <td>{{ incidencia.id_ruta.nombre_ruta|default:"—" }}</td>
+                <td>
+                    <span class="badge badge-warning">{{ incidencia.tipo_incidencia }}</span>
+                </td>
+                <td style="max-width:220px;font-size:.87rem;">{{ incidencia.descripcion|truncatewords:18 }}</td>
+                <td>
+                    {% if incidencia.estado == 'pendiente' %}
+                        <span class="badge badge-danger">{{ incidencia.estado|upper }}</span>
+                    {% else %}
+                        <span class="badge badge-success">{{ incidencia.estado|upper }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center;padding:60px;color:var(--muted);">
+                    No hay incidencias registradas.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

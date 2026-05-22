@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-map-marker-alt" style="color:var(--amber);"></i> Gestión de Paraderos
+</div>
+
+<div style="margin-bottom:24px;">
+    <a href="{% url 'paradero-create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Paradero
+    </a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Coordenadas</th>
+                <th>Rutas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in paraderos %}
+            <tr>
+                <td><strong>{{ p.nombre }}</strong></td>
+                <td>{{ p.descripcion|default:"—" }}</td>
+                <td style="font-family:monospace;font-size:.82rem;">
+                    {{ p.latitud|floatformat:5 }}, {{ p.longitud|floatformat:5 }}
+                </td>
+                <td>
+                    {% if p.rutaparadero_set.all %}
+                        {% for rp in p.rutaparadero_set.all %}
+                            <span class="badge badge-info" style="margin:2px 2px 2px 0;">
+                                {{ rp.id_ruta.nombre_ruta }}
+                            </span>
+                        {% endfor %}
+                    {% else %}
+                        <span style="color:var(--muted);font-style:italic;font-size:.85rem;">Sin rutas</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.estado %}
+                        <span class="badge badge-success">● Activo</span>
+                    {% else %}
+                        <span class="badge badge-danger">● Inactivo</span>
+                    {% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'paradero-edit' p.id_paradero %}" class="action-btn edit">
+                        <i class="fas fa-pen"></i> Editar
+                    </a>
+                    <form method="POST" action="{% url 'paradero-delete' p.id_paradero %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn del"
+                                onclick="return confirm('¿Eliminar el paradero «{{ p.nombre }}»?')">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center;padding:60px;color:var(--muted);">
+                    No hay paraderos registrados.
+                    <br><br>
+                    <a href="{% url 'paradero-create' %}" class="btn btn-primary btn-sm">Crear el primero →</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

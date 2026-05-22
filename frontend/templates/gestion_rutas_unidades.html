@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-folder-tree" style="color:var(--amber);"></i> Gestión de Rutas y Unidades
+</div>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;">
+    <a href="{% url 'ruta-create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Ruta
+    </a>
+    <a href="{% url 'unidad-create' %}" class="btn btn-ghost">
+        <i class="fas fa-plus"></i> Nueva Unidad
+    </a>
+    <a href="{% url 'gestion-asignaciones' %}" class="btn btn-ghost">
+        <i class="fas fa-clipboard-list"></i> Todas las Asignaciones
+    </a>
+</div>
+
+{% for ruta in rutas %}
+<div class="ruta-section">
+    <div class="ruta-header">
+        <div>
+            <h4>
+                <i class="fas fa-route" style="color:var(--amber);margin-right:8px;"></i>
+                {{ ruta.nombre_ruta }}
+            </h4>
+            <div style="font-size:.85rem;color:var(--muted);margin-top:4px;">
+                {{ ruta.origen }} → {{ ruta.destino }}
+            </div>
+        </div>
+        <form method="POST" action="{% url 'ruta-delete' ruta.id_ruta %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm"
+                    onclick="return confirm('¿Eliminar toda la ruta {{ ruta.nombre_ruta }}?')">
+                <i class="fas fa-trash"></i> Eliminar Ruta
+            </button>
+        </form>
+    </div>
+
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">
+        <strong>{{ ruta.unidad_set.count }}</strong> unidad(es) asignada(s)
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+        {% for unidad in ruta.unidad_set.all %}
+        <div class="unit-card">
+            <div class="placa">{{ unidad.placa }}</div>
+            <div class="meta">{{ unidad.marca }} {{ unidad.modelo }} — {{ unidad.capacidad }} pasajeros</div>
+
+            <div class="driver-badge {% if not unidad.asignacion_activa or not unidad.asignacion_activa.id_conductor %}no-driver{% endif %}">
+                {% if unidad.asignacion_activa and unidad.asignacion_activa.id_conductor %}
+                    <i class="fas fa-user-tie" style="margin-right:6px;"></i>
+                    {{ unidad.asignacion_activa.id_conductor.nombre }} {{ unidad.asignacion_activa.id_conductor.apellido }}
+                    <br>
+                    <small style="color:var(--muted);font-weight:400;">
+                        {{ unidad.asignacion_activa.turno|title }}
+                        ({{ unidad.asignacion_activa.hora_inicio }} – {{ unidad.asignacion_activa.hora_fin }})
+                    </small>
+                {% else %}
+                    <i class="fas fa-user-slash" style="margin-right:6px;"></i> Sin conductor asignado
+                {% endif %}
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'unidad-edit' unidad.id_unidad %}" class="action-btn edit">
+                    <i class="fas fa-pen"></i> Editar
+                </a>
+                <a href="{% url 'gestion-asignaciones' %}" class="action-btn" style="color:var(--success);">
+                    <i class="fas fa-user-check"></i> Asignar
+                </a>
+                <form method="POST" action="{% url 'unidad-delete' unidad.id_unidad %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn del"
+                            onclick="return confirm('¿Eliminar unidad {{ unidad.placa }}?')">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

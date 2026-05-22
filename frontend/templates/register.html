@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrarse — SIGDIT Ayacucho</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body class="auth-page">
+
+<div class="auth-box" style="max-width:480px;">
+    <div class="auth-logo">
+        <div class="icon"><i class="fas fa-user-plus"></i></div>
+        <h2>Crear Cuenta</h2>
+        <p>SIGDIT Ayacucho</p>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="form-group">
+                <label class="form-label">Nombre</label>
+                <input type="text" name="nombre" placeholder="Juan" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Apellido</label>
+                <input type="text" name="apellido" placeholder="Pérez" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label"><i class="fas fa-envelope" style="margin-right:6px;color:var(--amber);"></i>Correo electrónico</label>
+            <input type="email" name="correo" placeholder="tu@correo.com" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label"><i class="fas fa-lock" style="margin-right:6px;color:var(--amber);"></i>Contraseña</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Tipo de cuenta</label>
+            <select name="tipo_usuario" required>
+                <option value="usuario">Usuario (Pasajero)</option>
+                <option value="conductor">Conductor</option>
+                <option value="administrador">Administrador</option>
+                <option value="autoridad">Autoridad</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:1rem;margin-top:4px;">
+            <i class="fas fa-user-plus"></i> Registrarse
+        </button>
+    </form>
+
+    <p style="text-align:center;margin-top:22px;font-size:.9rem;color:var(--muted);">
+        ¿Ya tienes cuenta?
+        <a href="{% url 'login' %}" style="color:var(--amber);font-weight:600;">Iniciar Sesión</a>
+    </p>
+</div>
+
+</body>
+</html>

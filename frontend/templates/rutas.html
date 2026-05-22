@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-route" style="color:var(--amber);"></i> Rutas Disponibles
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre de Ruta</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Tiempo Est.</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ruta in rutas %}
+            <tr>
+                <td><strong>{{ ruta.nombre_ruta }}</strong></td>
+                <td>{{ ruta.origen }}</td>
+                <td>{{ ruta.destino }}</td>
+                <td>{{ ruta.tiempo_estimado|default:"—" }} min</td>
+                <td>
+                    {% if ruta.estado %}
+                        <span class="badge badge-success">● Activa</span>
+                    {% else %}
+                        <span class="badge badge-danger">● Inactiva</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center;padding:60px;color:var(--muted);">
+                    No hay rutas registradas.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

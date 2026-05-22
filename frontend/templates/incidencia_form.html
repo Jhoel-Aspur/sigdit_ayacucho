@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> Registrar Nueva Incidencia
+</div>
+
+<div class="form-page" style="max-width:860px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Tipo de Incidencia</label>
+            <select name="tipo_incidencia" required>
+                <option value="">Seleccione tipo de incidencia</option>
+                <option value="Retraso">Retraso</option>
+                <option value="Accidente">Accidente</option>
+                <option value="Falla Mecánica">Falla Mecánica</option>
+                <option value="Congestión">Congestión de Tráfico</option>
+                <option value="Incidente de Seguridad">Incidente de Seguridad</option>
+                <option value="Otro">Otro</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Descripción detallada</label>
+            <textarea name="descripcion" rows="5" required></textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Unidad involucrada</label>
+                <select name="id_unidad" required>
+                    <option value="">Seleccione Unidad</option>
+                    {% for u in unidades %}
+                    <option value="{{ u.id_unidad }}">{{ u.placa }} — {{ u.id_ruta.nombre_ruta|default:"Sin ruta" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Conductor <small style="color:var(--muted);font-weight:400;">(opcional)</small></label>
+                <select name="id_conductor">
+                    <option value="">Sin conductor asignado</option>
+                    {% for c in conductores %}
+                    <option value="{{ c.id_conductor }}">{{ c.nombre }} {{ c.apellido }} ({{ c.dni }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Ubicación aproximada <small style="color:var(--muted);font-weight:400;">(opcional)</small></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                <input type="text" name="latitud" placeholder="Latitud (-13.16...)">
+                <input type="text" name="longitud" placeholder="Longitud (-74.22...)">
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-top:10px;">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-exclamation-triangle"></i> Registrar Incidencia
+            </button>
+            <a href="/incidencias/" class="btn btn-ghost">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-search-location" style="color:var(--amber);"></i> Planificador de Rutas Inteligente
+</div>
+
+<div class="form-page" style="max-width:900px;">
+
+    <form method="POST" style="margin-bottom:36px;">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-map-pin" style="color:var(--amber);margin-right:6px;"></i>Origen</label>
+                <input type="text" name="origen" value="{{ origen|default:'' }}"
+                       placeholder="Ej: Plaza de Armas, Mercado Central" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-flag-checkered" style="color:var(--amber);margin-right:6px;"></i>Destino</label>
+                <input type="text" name="destino" value="{{ destino|default:'' }}"
+                       placeholder="Ej: UNSCH, Terminal Terrestre" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Preferencia de viaje</label>
+            <select name="preferencia">
+                <option value="tiempo"       {% if preferencia == 'tiempo' %}selected{% endif %}>🚀 Menos tiempo</option>
+                <option value="distancia"    {% if preferencia == 'distancia' %}selected{% endif %}>📏 Menor distancia</option>
+                <option value="transbordos"  {% if preferencia == 'transbordos' %}selected{% endif %}>🔄 Menos transbordos</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:15px;font-size:1.05rem;">
+            <i class="fas fa-search"></i> Buscar Mejor Ruta
+        </button>
+    </form>
+
+    {% if resultado %}
+        <!-- Resultado principal -->
+        <div class="plan-result">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span style="font-size:1.4rem;">✅</span>
+                <h4>Ruta Recomendada</h4>
+            </div>
+            <h3 style="color:var(--bark);font-family:'Playfair Display',serif;margin-bottom:6px;">{{ resultado.ruta }}</h3>
+            <div class="time">{{ resultado.tiempo }} &nbsp;<small style="font-size:1rem;color:var(--muted);">{{ resultado.distancia }}</small></div>
+            <div style="margin-top:10px;font-size:.92rem;color:var(--text-light);">
+                <strong>Precio:</strong> {{ resultado.precio }} &nbsp;•&nbsp;
+                {{ resultado.transbordos }} transbordo(s)
+            </div>
+            <div style="margin-top:8px;font-size:.9rem;color:var(--muted);">
+                <i class="fas fa-map-marker-alt" style="color:var(--amber);"></i>
+                <strong>Paraderos:</strong> {{ resultado.paraderos }}
+            </div>
+        </div>
+
+        <!-- Alternativas -->
+        {% if alternativas %}
+        <h4 style="margin:22px 0 14px;color:var(--bark);">Otras opciones disponibles</h4>
+        {% for alt in alternativas %}
+        <div class="plan-alt">
+            <strong style="color:var(--bark);">{{ alt.ruta }}</strong>
+            <div style="margin-top:6px;font-size:.87rem;color:var(--muted);">
+                {{ alt.tiempo }} &nbsp;•&nbsp; {{ alt.distancia }} &nbsp;•&nbsp;
+                {{ alt.transbordos }} transbordo(s) &nbsp;•&nbsp; {{ alt.precio }}
+            </div>
+            <div style="margin-top:6px;font-size:.87rem;color:var(--text-light);">
+                <i class="fas fa-map-marker-alt" style="color:var(--amber-soft);margin-right:4px;"></i>{{ alt.paraderos }}
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+    {% elif request.method == 'POST' %}
+        <div style="text-align:center;padding:60px;background:var(--stone);border-radius:var(--radius-md);">
+            <span style="font-size:3rem;">🔍</span>
+            <h4 style="color:var(--bark);margin-top:12px;">No se encontraron rutas</h4>
+            <p style="color:var(--muted);margin-top:6px;">Intenta con otros puntos o cambia la preferencia.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

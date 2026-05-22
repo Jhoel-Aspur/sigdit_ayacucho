@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-map-marker-alt" style="color:var(--amber);"></i>
+    {{ title|default:"Nuevo Paradero" }}
+</div>
+
+<div class="form-page" style="max-width:820px;">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Nombre del Paradero</label>
+            <input type="text" name="nombre" value="{{ paradero.nombre|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" rows="3">{{ paradero.descripcion|default:'' }}</textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Latitud <small style="color:var(--muted);">(ej: -13.16082)</small></label>
+                <input type="text" name="latitud" value="{{ paradero.latitud|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Longitud <small style="color:var(--muted);">(ej: -74.22530)</small></label>
+                <input type="text" name="longitud" value="{{ paradero.longitud|default:'' }}" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Rutas que pasan por este paradero
+                <small style="color:var(--muted);font-weight:400;"> — Ctrl+clic para seleccionar varias</small>
+            </label>
+            <select name="rutas" multiple style="height:160px;">
+                {% for ruta in rutas %}
+                <option value="{{ ruta.id_ruta }}"
+                    {% if rutas_actuales and ruta.id_ruta in rutas_actuales %}selected{% endif %}>
+                    {{ ruta.nombre_ruta }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;">
+                <input type="checkbox" name="estado"
+                       {% if paradero.estado or not paradero %}checked{% endif %}
+                       style="width:18px;height:18px;accent-color:var(--amber);">
+                Paradero Activo
+            </label>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-top:10px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Guardar Paradero
+            </button>
+            <a href="{% url 'gestion-paraderos' %}" class="btn btn-ghost">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="page-title">
+    <i class="fas fa-map-marked-alt" style="color:var(--amber);"></i> Mapa en Tiempo Real
+</div>
+
+<div style="background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:20px;">
+    <div id="map"></div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const busIcon = L.divIcon({
+        className: 'bus-icon',
+        html: '🚌',
+        iconSize: [42, 42],
+        iconAnchor: [21, 42],
+        popupAnchor: [0, -35]
+    });
+
+    const paraderoIcon = L.divIcon({
+        className: 'paradero-icon',
+        html: '📍',
+        iconSize: [32, 32],
+        iconAnchor: [16, 32]
+    });
+
+    let map;
+    let unidadLayer = L.layerGroup();
+    let paraderoLayer = L.layerGroup();
+
+    function initMap() {
+        map = L.map('map').setView([-13.158, -74.225], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; SIGDIT Ayacucho'
+        }).addTo(map);
+        unidadLayer.addTo(map);
+        paraderoLayer.addTo(map);
+    }
+
+    async function cargarParaderos() {
+        try {
+            const res = await fetch('/api/paraderos/');
+            const data = await res.json();
+            paraderoLayer.clearLayers();
+            data.forEach(p => {
+                const marker = L.marker([parseFloat(p.latitud), parseFloat(p.longitud)], { icon: paraderoIcon })
+                    .bindPopup(`<b>${p.nombre}</b><br>${p.descripcion || ''}`);
+                paraderoLayer.addLayer(marker);
+            });
+        } catch (e) { console.error("Error cargando paraderos:", e); }
+    }
+
+    async function cargarUnidades() {
+        try {
+            const res = await fetch('/api/ubicaciones/');
+            const data = await res.json();
+            unidadLayer.clearLayers();
+            Object.values(data).forEach(u => {
+                const marker = L.marker([u.lat, u.lon], { icon: busIcon })
+                    .bindPopup(`<b>🚌 ${u.placa}</b><br>Ruta: ${u.ruta}<br>Vel: ${u.velocidad} km/h`);
+                unidadLayer.addLayer(marker);
+            });
+        } catch (e) { console.error("Error cargando unidades:", e); }
+    }
+
+    window.onload = () => {
+        initMap();
+        cargarParaderos();
+        cargarUnidades();
+        setInterval(cargarUnidades, 4000);
+    };
+</script>
+
+<style>
+.bus-icon, .paradero-icon { background: transparent !important; border: none !important; }
+.bus-icon { font-size: 36px; line-height: 42px; }
+.paradero-icon { font-size: 26px; line-height: 32px; }
+</style>
+{% endblock %}

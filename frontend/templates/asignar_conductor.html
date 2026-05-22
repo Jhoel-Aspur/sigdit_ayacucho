@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card" style="max-width: 720px; margin: 0 auto;">
+    <div class="page-title">
+        <i class="fas fa-user-check" style="color:var(--primary);"></i> 
+        Asignar Conductor a Unidad
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-user-tie"></i> Conductor
+            </label>
+            <select name="id_conductor" required class="form-control">
+                <option value="">Seleccione Conductor</option>
+                {% for c in conductores %}
+                <option value="{{ c.id_conductor }}">
+                    {{ c.nombre }} {{ c.apellido }} ({{ c.dni }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-bus"></i> Unidad
+            </label>
+            <select name="id_unidad" required class="form-control">
+                <option value="">Seleccione Unidad</option>
+                {% for u in unidades %}
+                <option value="{{ u.id_unidad }}">
+                    {{ u.placa }} — {{ u.id_ruta.nombre_ruta|default:"Sin ruta" }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display:flex; gap:16px; margin-top: 30px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">
+                <i class="fas fa-check"></i> Asignar Conductor
+            </button>
+            <a href="/gestion/rutas-unidades/" class="btn btn-ghost" style="flex:1; text-align:center;">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

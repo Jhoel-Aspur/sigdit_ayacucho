@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 style="margin-bottom: 20px; color: #1e40af;">🛣️ {{ title|default:"Nueva Ruta" }}</h3>
+
+<div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <label><strong>Nombre de la Ruta</strong></label>
+                <input type="text" name="nombre_ruta" required style="width:100%; padding:12px; border-radius:8px;">
+            </div>
+            <div>
+                <label><strong>Empresa</strong></label>
+                <select name="id_empresa" required style="width:100%; padding:12px; border-radius:8px;">
+                    {% for e in empresas %}
+                    <option value="{{ e.id_empresa }}">{{ e.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top:15px;">
+            <label><strong>Descripción</strong></label>
+            <textarea name="descripcion" rows="3" style="width:100%; padding:12px; border-radius:8px;"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top:15px;">
+            <div><label><strong>Origen</strong></label><input type="text" name="origen" required></div>
+            <div><label><strong>Destino</strong></label><input type="text" name="destino" required></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top:15px;">
+            <div><label><strong>Distancia (km)</strong></label><input type="number" step="0.1" name="distancia_km"></div>
+            <div><label><strong>Tiempo Estimado (min)</strong></label><input type="number" name="tiempo_estimado"></div>
+        </div>
+
+        <div style="margin-top:20px;">
+            <label><input type="checkbox" name="estado" checked> Ruta Activa</label>
+        </div>
+
+        <div style="margin-top:30px;">
+            <button type="submit" style="background:#22c55e; color:white; padding:14px 32px; border:none; border-radius:8px;">
+                Guardar Ruta
+            </button>
+            <a href="{% url 'gestion-rutas-unidades' %}" style="margin-left:20px; color:#64748b;">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

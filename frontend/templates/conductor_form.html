@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card" style="max-width: 820px; margin:0 auto;">
+    <div class="page-title">
+        <i class="fas fa-user-tie" style="color:var(--primary);"></i>
+        {{ title|default:"Nuevo Conductor" }}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Nombre</label>
+                <input type="text" name="nombre" value="{{ conductor.nombre|default:'' }}" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Apellido</label>
+                <input type="text" name="apellido" value="{{ conductor.apellido|default:'' }}" required class="form-control">
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">DNI</label>
+                <input type="text" name="dni" value="{{ conductor.dni|default:'' }}" required maxlength="8" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Licencia</label>
+                <input type="text" name="licencia" value="{{ conductor.licencia|default:'' }}" required class="form-control">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Correo Electrónico (para login)</label>
+            <input type="email" name="correo" value="{{ conductor.usuario.correo|default:'' }}" required class="form-control">
+        </div>
+
+        {% if not conductor %}
+        <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" name="password" required class="form-control">
+        </div>
+        {% endif %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input type="text" name="telefono" value="{{ conductor.telefono|default:'' }}" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Empresa</label>
+                <select name="id_empresa" required class="form-control">
+                    <option value="">Seleccionar Empresa</option>
+                    {% for emp in empresas %}
+                    <option value="{{ emp.id_empresa }}" 
+                            {% if conductor and conductor.id_empresa_id == emp.id_empresa %}selected{% endif %}>
+                        {{ emp.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                <input type="checkbox" name="estado" 
+                       {% if conductor.estado or not conductor %}checked{% endif %}>
+                <strong>Conductor Activo</strong>
+            </label>
+        </div>
+
+        <div style="display:flex; gap:16px; margin-top:25px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">
+                <i class="fas fa-save"></i> Guardar Conductor
+            </button>
+            <a href="{% url 'gestion-conductores' %}" class="btn btn-ghost" style="flex:1; text-align:center;">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

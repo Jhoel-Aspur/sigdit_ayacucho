@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-users" style="color:var(--amber);"></i> Gestión de Conductores
+</div>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+    <a href="{% url 'conductor-create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Conductor
+    </a>
+    <a href="{% url 'gestion-asignaciones' %}" class="btn btn-ghost">
+        <i class="fas fa-clipboard-list"></i> Ver Asignaciones
+    </a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre Completo</th>
+                <th>DNI</th>
+                <th>Licencia</th>
+                <th>Empresa</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in conductores %}
+            <tr>
+                <td style="font-weight:600;">{{ c.nombre }} {{ c.apellido }}</td>
+                <td>{{ c.dni }}</td>
+                <td>{{ c.licencia }}</td>
+                <td>{{ c.id_empresa.nombre|default:"—" }}</td>
+                <td>
+                    {% if c.estado %}
+                        <span class="badge badge-success">● Activo</span>
+                    {% else %}
+                        <span class="badge badge-danger">● Inactivo</span>
+                    {% endif %}
+                </td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'conductor-edit' c.id_conductor %}" class="action-btn edit">
+                        <i class="fas fa-pen"></i> Editar
+                    </a>
+                    <form method="POST" action="{% url 'conductor-delete' c.id_conductor %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn del"
+                                onclick="return confirm('¿Eliminar al conductor {{ c.nombre }} {{ c.apellido }}?\n\nEsta acción no se puede deshacer.')">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align:center;padding:60px;color:var(--muted);">
+                    No hay conductores registrados.
+                    <br><br>
+                    <a href="{% url 'conductor-create' %}" class="btn btn-primary btn-sm">+ Crear primer conductor</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p style="margin-top:16px;color:var(--muted);font-size:.85rem;">
+    <i class="fas fa-info-circle" style="color:var(--amber-soft);"></i>
+    Si el botón Eliminar falla, primero elimina las asignaciones del conductor en "Gestión de Asignaciones".
+</p>
+
+{% endblock %}

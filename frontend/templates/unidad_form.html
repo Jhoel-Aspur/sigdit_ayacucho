@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-bus" style="color:var(--amber);"></i>
+    {{ title|default:"Nueva Unidad" }}
+</div>
+
+<div class="form-page" style="max-width:860px;">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Placa</label>
+                <input type="text" name="placa" value="{{ unidad.placa|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Marca</label>
+                <input type="text" name="marca" value="{{ unidad.marca|default:'' }}" required>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Modelo</label>
+                <input type="text" name="modelo" value="{{ unidad.modelo|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Año</label>
+                <input type="number" name="anio" value="{{ unidad.anio|default:'' }}" required>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Capacidad (pasajeros)</label>
+                <input type="number" name="capacidad" value="{{ unidad.capacidad|default:'' }}" required>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:4px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;">
+                    <input type="checkbox" name="estado"
+                           {% if unidad.estado or not unidad %}checked{% endif %}
+                           style="width:18px;height:18px;accent-color:var(--amber);">
+                    En servicio / Activa
+                </label>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="form-group">
+                <label class="form-label">Empresa</label>
+                <select name="id_empresa" required>
+                    <option value="">Seleccionar Empresa</option>
+                    {% for empresa in empresas %}
+                    <option value="{{ empresa.id_empresa }}"
+                            {% if unidad and unidad.id_empresa_id == empresa.id_empresa %}selected{% endif %}>
+                        {{ empresa.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Ruta</label>
+                <select name="id_ruta">
+                    <option value="">Sin asignar</option>
+                    {% for ruta in rutas %}
+                    <option value="{{ ruta.id_ruta }}"
+                            {% if unidad and unidad.id_ruta_id == ruta.id_ruta %}selected{% endif %}>
+                        {{ ruta.nombre_ruta }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-top:16px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Guardar Unidad
+            </button>
+            <a href="{% url 'gestion-unidades' %}" class="btn btn-ghost">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

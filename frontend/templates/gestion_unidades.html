@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-title">
+    <i class="fas fa-bus" style="color:var(--amber);"></i> Gestión de Unidades
+</div>
+
+<div style="background:#fff;padding:24px;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);">
+
+    <!-- Filtro -->
+    <form method="get" style="margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <label style="font-weight:600;font-size:.9rem;color:var(--bark-mid);">Filtrar por Ruta:</label>
+        <select name="ruta" onchange="this.form.submit()"
+                style="padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid #e5d8cc;min-width:260px;font-family:'DM Sans',sans-serif;">
+            <option value="">Todas las rutas</option>
+            {% for ruta in rutas %}
+            <option value="{{ ruta.id_ruta }}"
+                    {% if ruta_seleccionada == ruta.id_ruta|stringformat:"s" %}selected{% endif %}>
+                {{ ruta.nombre_ruta }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <div style="margin-bottom:20px;">
+        <a href="{% url 'unidad-create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Unidad
+        </a>
+    </div>
+
+    <div class="table-wrap" style="box-shadow:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Placa</th>
+                    <th>Ruta</th>
+                    <th>Marca / Modelo</th>
+                    <th>Capacidad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for unidad in unidades %}
+                <tr>
+                    <td style="font-weight:700;">{{ unidad.placa }}</td>
+                    <td>{{ unidad.id_ruta.nombre_ruta|default:"Sin asignar" }}</td>
+                    <td>{{ unidad.marca }} {{ unidad.modelo|default:"" }}</td>
+                    <td style="text-align:center;">{{ unidad.capacidad }}</td>
+                    <td>
+                        {% if unidad.estado %}
+                            <span class="badge badge-success">● En servicio</span>
+                        {% else %}
+                            <span class="badge badge-warning">● Mantenimiento</span>
+                        {% endif %}
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="{% url 'unidad-edit' unidad.id_unidad %}" class="action-btn edit">
+                            <i class="fas fa-pen"></i> Editar
+                        </a>
+                        <form method="POST" action="{% url 'unidad-delete' unidad.id_unidad %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="action-btn del"
+                                    onclick="return confirm('¿Eliminar esta unidad?')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center;padding:60px;color:var(--muted);">
+                        No hay unidades registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
